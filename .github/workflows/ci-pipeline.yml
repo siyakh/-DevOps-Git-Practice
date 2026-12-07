@@ -1,0 +1,47 @@
+name: DevOps CI Pipeline
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check README
+        run: test -s README.md
+
+      - name: Build message
+        run: echo "Build completed successfully"
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Test README content
+        run: grep -q "I am learning Devops" README.md
+
+      - name: Generate test report
+        run: |
+          echo "CI Pipeline Test Report" > report.txt
+          echo "README exists: PASS" >> report.txt
+          echo "README content: PASS" >> report.txt
+
+      - name: Upload test report
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: report.txt
